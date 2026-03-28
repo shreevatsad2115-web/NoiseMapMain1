@@ -1,6 +1,41 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=Space+Grotesk:wght@700&display=swap');
 @import "tailwindcss";
 
+/* Leaflet map dark theme overrides */
+.leaflet-container {
+  background: #0b0f19 !important;
+  font-family: inherit;
+}
+.leaflet-popup-content-wrapper {
+  background: #171f33;
+  color: #f8fafc;
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 12px;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+}
+.leaflet-popup-tip {
+  background: #171f33;
+}
+.leaflet-popup-close-button {
+  color: #94a3b8 !important;
+}
+.leaflet-control-zoom a {
+  background: #171f33 !important;
+  color: #f8fafc !important;
+  border-color: rgba(255,255,255,0.1) !important;
+}
+.leaflet-control-zoom a:hover {
+  background: #2d3449 !important;
+}
+.leaflet-control-attribution {
+  background: rgba(11,15,25,0.7) !important;
+  color: #64748b !important;
+  font-size: 9px !important;
+}
+.leaflet-control-attribution a {
+  color: #94a3b8 !important;
+}
+
 @theme {
   --font-headline: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
   --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;

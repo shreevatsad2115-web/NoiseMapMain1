@@ -1,48 +1,60 @@
-# NoiseMap - Real-Time Urban Noise Intelligence System
+# NoiseMap — Urban Sound Pollution Intelligence System
 
 ## Overview
-A React + Vite + TypeScript single-page application that provides urban acoustic intelligence. Uses Google Gemini AI for insights, chat assistance, image generation, and urban zone search.
+A fully-featured real-time urban acoustic intelligence platform. Includes an interactive Leaflet map, live microphone measurement, Express.js API backend, AI-powered chatbot, analytics dashboard, and smart insights.
 
 ## Architecture
-- **Frontend**: React 19, TypeScript, Vite 6
+- **Frontend**: React 19, TypeScript, Vite 6 — port 5000
+- **Backend**: Express.js (Node.js) — port 3001
 - **Styling**: Tailwind CSS v4 (via @tailwindcss/vite plugin)
-- **Charts**: Recharts
+- **Map**: Leaflet + react-leaflet (OpenStreetMap tiles)
+- **Charts**: Recharts (Line, Bar, Pie)
 - **Animation**: Motion (Framer Motion)
-- **AI**: Google Gemini API (@google/genai)
+- **AI**: Google Gemini API (@google/genai) with rule-based fallback
 - **Icons**: Lucide React
 
 ## Project Structure
 ```
-index.html          - HTML entry point
+index.html            - HTML entry point
+server.ts             - Express.js backend API (port 3001)
 src/
-  main.tsx          - React entry point
-  App.tsx           - Main application component (all views/pages)
-  index.css         - Global styles
+  main.tsx            - React entry point
+  App.tsx             - Main application (all screens and components)
+  index.css           - Global styles + Leaflet dark theme overrides
   lib/
-    gemini.ts       - Gemini AI integration functions
-    utils.ts        - Utility functions (cn helper)
-vite.config.ts      - Vite config (port 5000, host 0.0.0.0, allowedHosts: true)
-package.json        - Dependencies and scripts
-tsconfig.json       - TypeScript configuration
+    gemini.ts         - Gemini AI integration
+    utils.ts          - Utility functions (cn helper)
+vite.config.ts        - Vite config with proxy /api -> localhost:3001
+package.json          - Dependencies and scripts
 ```
 
+## API Endpoints (Backend — port 3001)
+- `GET /api/data` — Returns all noise readings + stats
+- `POST /api/record` — Record new noise reading (body: `{lat, lng, db}`)
+- `GET /api/predict?lat=&lng=` — AI noise prediction + 6hr forecast
+
 ## Environment Variables
-- `GEMINI_API_KEY` - Required for AI features (Gemini chat, insights, image generation). Set this in Replit Secrets.
+- `GEMINI_API_KEY` — Optional. Enables Gemini AI features. Set in Replit Secrets. App works without it using rule-based chatbot fallback.
 
-## Development
-- Run: `npm run dev` (starts on port 5000, host 0.0.0.0)
-- Build: `npm run build`
-- Lint: `npm run lint`
-
-## Deployment
-Configured as a **static** site deployment:
-- Build command: `npm run build`
-- Public directory: `dist`
+## Workflows
+- **Start application** — `npm run dev` on port 5000 (frontend)
+- **Backend API** — `npm run server` on port 3001 (Express API)
 
 ## Key Features
-- Live noise heatmap visualization
-- Acoustic trend analytics (bar, line, pie charts)
-- Smart AI insights powered by Gemini
-- AI chat assistant for urban acoustics
-- Sonic image generation
-- Urban zone search
+- **Live Leaflet Map** — OpenStreetMap tiles with color-coded noise circles. Click anywhere to get an AI noise prediction with 6-hour forecast panel
+- **Real Microphone** — Web Audio API captures live ambient dB. Alerts at 65+ dB. Save readings to map via POST /api/record
+- **Analytics** — Line chart (24hr trend), Bar chart (zone comparison), Pie chart (safety distribution), stat cards
+- **Smart Insights** — 6 AI-detected patterns with recommendations
+- **Chatbot** — Gemini-powered with intelligent rule-based fallback. Quick-prompt chips for common questions
+- **System Indicators** — Live Data Updating, AI Prediction Active status in sidebar and header
+
+## Development
+- Run frontend: `npm run dev`
+- Run backend: `npm run server`
+- Build: `npm run build`
+
+## Deployment
+- Type: **static** (frontend build)
+- Build: `npm run build`
+- Public dir: `dist`
+- Note: For production with full API support, switch to autoscale deployment with a Node.js server
