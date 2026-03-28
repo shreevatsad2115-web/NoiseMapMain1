@@ -1,5 +1,6 @@
 import express from 'express';
 import cors from 'cors';
+import { createServer } from 'net';
 
 const app = express();
 const PORT = 3001;
@@ -48,7 +49,6 @@ app.post('/api/record', (req, res) => {
   if (lat === undefined || lng === undefined || db === undefined) {
     return res.status(400).json({ success: false, error: 'lat, lng, and db are required' });
   }
-
   const zones = ['Central', 'North', 'East', 'West', 'South'];
   const newReading: NoiseReading = {
     id: nextId++,
@@ -92,6 +92,23 @@ app.get('/api/predict', (req, res) => {
   res.json({ success: true, lat, lng, predicted, status, forecast });
 });
 
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`NoiseMap API running on http://localhost:${PORT}`);
-});
+// Check if port is already in use, then listen
+function startServer(port: number) {
+  const tester = createServer();
+  tester.once('error', (err: NodeJS.ErrnoException) => {
+    if (err.code === 'EADDRINUSE') {
+      console.log(`Port ${port} in use, retrying in 2s...`);
+      setTimeout(() => startServer(port), 2000);
+    }
+  });
+  tester.once('listening', () => {
+    tester.close(() => {
+      app.listen(port, '0.0.0.0', () => {
+        console.log(`NoiseMap API running on http://localhost:${port}`);
+      });
+    });
+  });
+  tester.listen(port, '0.0.0.0');
+}
+
+startServer(PORT);

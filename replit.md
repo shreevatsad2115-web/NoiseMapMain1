@@ -1,60 +1,57 @@
 # NoiseMap — Urban Sound Pollution Intelligence System
 
 ## Overview
-A fully-featured real-time urban acoustic intelligence platform. Includes an interactive Leaflet map, live microphone measurement, Express.js API backend, AI-powered chatbot, analytics dashboard, and smart insights.
+A fully-featured real-time urban acoustic intelligence platform. Single-process architecture — the Express API is embedded directly inside Vite as a plugin middleware (no separate server). Everything runs on port 5000.
 
 ## Architecture
 - **Frontend**: React 19, TypeScript, Vite 6 — port 5000
-- **Backend**: Express.js (Node.js) — port 3001
+- **API**: Embedded Vite plugin (no separate process, no CORS, no port conflicts)
 - **Styling**: Tailwind CSS v4 (via @tailwindcss/vite plugin)
 - **Map**: Leaflet + react-leaflet (OpenStreetMap tiles)
 - **Charts**: Recharts (Line, Bar, Pie)
 - **Animation**: Motion (Framer Motion)
-- **AI**: Google Gemini API (@google/genai) with rule-based fallback
+- **AI**: Google Gemini API with intelligent rule-based fallback
 - **Icons**: Lucide React
 
 ## Project Structure
 ```
 index.html            - HTML entry point
-server.ts             - Express.js backend API (port 3001)
+server.ts             - Standalone Express server (kept for reference, not used in dev)
+start.sh              - Startup script (kept for reference)
 src/
   main.tsx            - React entry point
-  App.tsx             - Main application (all screens and components)
-  index.css           - Global styles + Leaflet dark theme overrides
+  App.tsx             - All screens, components, API helpers
+  index.css           - Global styles + Leaflet dark theme
   lib/
-    gemini.ts         - Gemini AI integration
-    utils.ts          - Utility functions (cn helper)
-vite.config.ts        - Vite config with proxy /api -> localhost:3001
-package.json          - Dependencies and scripts
+    gemini.ts         - Gemini AI (graceful no-key handling)
+    utils.ts          - cn() utility
+vite.config.ts        - Vite config + embedded API plugin (noiseMapApiPlugin)
+package.json          - Scripts and dependencies
 ```
 
-## API Endpoints (Backend — port 3001)
-- `GET /api/data` — Returns all noise readings + stats
-- `POST /api/record` — Record new noise reading (body: `{lat, lng, db}`)
-- `GET /api/predict?lat=&lng=` — AI noise prediction + 6hr forecast
+## API Endpoints (embedded in Vite on port 5000)
+- `GET /api/data` — All noise readings + stats
+- `POST /api/record` — Record noise reading `{lat, lng, db}`
+- `GET /api/predict?lat=&lng=` — Noise prediction + 6-hour forecast
+
+## Workflow
+- **Start application** — `npm run dev` → Vite on port 5000 (includes API)
 
 ## Environment Variables
-- `GEMINI_API_KEY` — Optional. Enables Gemini AI features. Set in Replit Secrets. App works without it using rule-based chatbot fallback.
-
-## Workflows
-- **Start application** — `npm run dev` on port 5000 (frontend)
-- **Backend API** — `npm run server` on port 3001 (Express API)
+- `GEMINI_API_KEY` — Optional. Enables Gemini AI chatbot responses. Without it, the app uses rule-based responses automatically.
 
 ## Key Features
-- **Live Leaflet Map** — OpenStreetMap tiles with color-coded noise circles. Click anywhere to get an AI noise prediction with 6-hour forecast panel
-- **Real Microphone** — Web Audio API captures live ambient dB. Alerts at 65+ dB. Save readings to map via POST /api/record
-- **Analytics** — Line chart (24hr trend), Bar chart (zone comparison), Pie chart (safety distribution), stat cards
-- **Smart Insights** — 6 AI-detected patterns with recommendations
-- **Chatbot** — Gemini-powered with intelligent rule-based fallback. Quick-prompt chips for common questions
-- **System Indicators** — Live Data Updating, AI Prediction Active status in sidebar and header
+- Interactive Leaflet/OpenStreetMap map with color-coded noise readings
+- Click-to-predict: click any map location for AI noise prediction + 6hr chart
+- Real Web Audio API microphone with live dB, peak, alert at 65+ dB
+- Analytics: 24hr line chart, zone bar chart, safety pie chart, stat cards
+- Smart Insights: 6 AI-detected patterns with actionable recommendations
+- Chatbot: rule-based + Gemini AI with quick-prompt chips
+- System indicators: Live Data Updating, AI Prediction Active
 
 ## Development
-- Run frontend: `npm run dev`
-- Run backend: `npm run server`
-- Build: `npm run build`
+- `npm run dev` — Start everything (Vite + embedded API on port 5000)
+- `npm run build` — Build for production
 
 ## Deployment
-- Type: **static** (frontend build)
-- Build: `npm run build`
-- Public dir: `dist`
-- Note: For production with full API support, switch to autoscale deployment with a Node.js server
+- Static deployment with `npm run build` → `dist/`
